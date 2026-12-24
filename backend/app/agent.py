@@ -18,38 +18,62 @@ class AgentState(TypedDict, total=False):
     steps: list[str]
 
 
-def _choose_route(question: str) -> str:
-    """
-    Use simple deterministic rules for routing.
-    Do not spend a slow LLM call deciding which tool to use.
-    """
-    q = question.lower().strip()
 
-    document_phrases = (
-        "list documents", "show documents", "uploaded documents",
-        "list uploaded files", "show uploaded files", "document library",
-        "which files", "what files", "my uploaded files",
-    )
-    if any(phrase in q for phrase in document_phrases):
+
+def _choose_route(question: str) -> str:
+    """Route questions using uploaded documents when relevant."""
+    q = re.sub(r"\s+", " ", question.lower().strip())
+
+    # Document library listing
+    if any(p in q for p in (
+        "list documents", "show documents",
+        "list uploaded files", "show uploaded files",
+        "which files", "what files", "document library",
+    )):
         return "documents"
 
-    memory_phrases = (
-        "saved memory", "saved memories", "what do you remember",
-        "remember about me", "recall my memory", "my memories",
-    )
-    if any(phrase in q for phrase in memory_phrases):
+    # Memory questions
+    if any(p in q for p in (
+        "saved memory", "saved memories",
+        "what do you remember", "remember about me",
+        "recall my memory", "my memories",
+    )):
         return "memory"
 
-    general_phrases = (
-        "hello", "hi", "hey", "good morning", "good afternoon",
-        "good evening", "thank you", "thanks",
-    )
-    if q in general_phrases or q.rstrip("!.") in general_phrases:
+    # Explicit document questions
+    if any(p in q for p in (
+        "according to the document",
+        "according to the pdf",
+        "in the document", "in the pdf",
+        "from my document", "from my pdf",
+        "based on the document", "based on the pdf",
+        "summarize this document", "summarize this pdf",
+        "what does the document say",
+        "what does the pdf say",
+    )):
+        return "knowledge"
+
+    # Normal greetings
+    if re.match(
+        r"^(hi|hello|hey|good morning|good evening|good afternoon)[!. ]*$",
+        q
+    ):
         return "general"
 
-    # Default to uploaded knowledge. Short follow-ups such as "and name?"
-    # should search the documents, not accidentally switch to memory/general.
-    return "knowledge"
+    # Search uploaded documents for ordinary questions too
+    if list_documents():
+        matches = search_knowledge(question)
+
+        if matches:
+            if any(m.get("match_type") == "keyword" for m in matches):
+                return "knowledge"
+
+            for match in matches:
+                distance = match.get("distance")
+                if distance is not None and distance <= 0.35:
+                    return "knowledge"
+
+    return "general"
 
 
 def plan(state: AgentState) -> dict:
