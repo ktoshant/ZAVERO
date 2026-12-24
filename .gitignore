@@ -1,0 +1,31 @@
+# Python environments and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+backend/.env
+
+# Node / Vite
+node_modules/
+dist/
+
+# Local documents, vector database and personal memory
+backend/storage/*
+!backend/storage/.gitkeep
+frontend/data/
+*.sqlite
+*.sqlite3
+*.db
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
