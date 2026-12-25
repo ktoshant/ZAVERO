@@ -100,11 +100,11 @@ git branch -M main
 git add .
 git status
 git commit -m "Initial commit - ZAVERO Personal AI Assistant"
-git remote add origin https://github.com/YOUR_USERNAME/ZAVERO.git
+git remote add origin https://github.com/ktoshant/ZAVERO.git
 git push -u origin main
 ```
 
-Replace `YOUR_USERNAME` with your GitHub username. Create an empty GitHub repository named `ZAVERO` first.
+The GitHub repository for this project is https://github.com/ktoshant/ZAVERO.
 
 ## Privacy
 
