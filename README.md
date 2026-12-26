@@ -90,32 +90,7 @@ Open the local URL printed by Vite (normally http://127.0.0.1:5173).
 
 Upload files from inside the ZAVERO interface. The backend stores uploaded documents and index data under `backend/storage/` on your machine. The personal knowledge file is intentionally not included in this GitHub source package; add your own private knowledge after setup.
 
-## 6. Upload this project to GitHub
 
-From the project root:
-
-```powershell
-git init
-git branch -M main
-git add .
-git status
-git commit -m "Initial commit - ZAVERO Personal AI Assistant"
-git remote add origin https://github.com/ktoshant/ZAVERO.git
-git push -u origin main
-```
-
-The GitHub repository for this project is https://github.com/ktoshant/ZAVERO.
-
-## Privacy
-
-Do not commit:
-- `.env` files, passwords, API keys or tokens.
-- `.venv/` or `node_modules/`.
-- Uploaded personal documents.
-- ChromaDB storage or SQLite memory databases.
-- Private knowledge files.
-
-The `.gitignore` file excludes these local files by default. Always inspect `git status` before committing.
 
 ## Project structure
 
